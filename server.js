@@ -158,8 +158,9 @@ const server = http.createServer(function (req, res) {
           var okIss = info.iss === 'https://accounts.google.com' || info.iss === 'accounts.google.com';
           var okVerified = info.email_verified === 'true' || info.email_verified === true;
           var okDomain = email.length > ALLOWED_DOMAIN.length + 1 && email.slice(-(ALLOWED_DOMAIN.length + 1)) === '@' + ALLOWED_DOMAIN;
-          if (okAud && okIss && okVerified && okDomain) {
-            var role = ADMIN_EMAILS.indexOf(email) > -1 ? 'adm' : 'ok';
+          var listed = ADMIN_EMAILS.indexOf(email) > -1;
+          if (okAud && okIss && okVerified && (okDomain || listed)) {
+            var role = listed ? 'adm' : 'ok';
             res.writeHead(200, {
               'Content-Type': 'application/json',
               'Set-Cookie': COOKIE_NAME + '=' + makeToken(role) + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=' + COOKIE_MAX_AGE
